@@ -119,6 +119,8 @@ rewriting (Scale 1 1 p) = p
 rewriting (Scale _ _ Blank) = Blank
 rewriting (Scale fac1 fac2 (AnyCircle s r))
   | fac1 == fac2 = AnyCircle s (r * fac1)
+rewriting (Scale fac1 fac2 (AnyArc s a1 a2 r))
+  | fac1 == fac2 = AnyArc s a1 a2 (r * fac1)
 rewriting (Scale fac1 fac2 (AnyRectangle s l w)) =
   AnyRectangle s (l * fac1) (w * fac2)
 rewriting (Scale fac1 fac2 p) = case p of
@@ -151,6 +153,7 @@ rewriting (Rotate (capAngle -> a) p)
       r@AnyRectangle {}
         | a >= pi -> Rotate (a - pi) r
       c@AnyCircle {}      -> c
+      AnyArc s a1 a2 r -> AnyArc s (a1 + a) (a2 + a) r
       AnyPolyline s ps -> AnyPolyline s $ map (rotatedVector a) ps
       AnyCurve s ps    -> AnyCurve s $ map (rotatedVector a) ps
       _                -> Rotate a p
@@ -161,6 +164,8 @@ rewriting (Reflect (capAngle -> a1) (Reflect (capAngle -> a2) p))
   | otherwise = Rotate (capAngle $ a1*2 - a2*2) p
 rewriting (Reflect a r@(AnyRectangle {})) = Rotate (capAngle $ a*2) r
 rewriting (Reflect _ c@(AnyCircle {})) = c
+rewriting (Reflect a (AnyArc s a1 a2 r)) =
+  AnyArc s (capAngle $ 2*a - a1) (capAngle $ 2*a - a2) r
 rewriting (Reflect a (Pictures ps)) = Pictures $ map (Reflect a) ps
 rewriting (Reflect (capAngle -> a) (Translate x y p)) =
   let
