@@ -78,7 +78,7 @@ rewriting (AnyCircle s r) = AnyCircle s r
 rewriting (AnyRectangle _ 0 _) = Blank
 rewriting (AnyRectangle _ _ 0) = Blank
 rewriting (ThickRectangle t l w)
-  | t >= 2*l || t >= 2*w = SolidRectangle (l + t/2) (w + t/2)
+  | t >= l || t >= w = SolidRectangle (l + t) (w + t)
 rewriting (AnyRectangle s l w) = toWideRectangle s l w
 
 rewriting (AnyArc s a1 a2 r) = checkArc s a1 a2 r
